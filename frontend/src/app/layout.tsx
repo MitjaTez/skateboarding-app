@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { Abel, Playfair_Display, Roboto } from "next/font/google";
+import { Abel, Playfair_Display, Roboto, Geist } from "next/font/google";
 import "./globals.css";
 import { Providers } from "../providers/Providers";
 import Navbar from "../components/navigation/Navbar";
 import RegisterPage from "./(auth)/register/page";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const abel = Abel({
   subsets: ["latin"],
@@ -28,13 +31,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${abel.variable} ${playfair.variable} ${roboto.variable}`}
+      className={cn(
+        abel.variable,
+        playfair.variable,
+        roboto.variable,
+        "font-sans",
+        geist.variable,
+      )}
     >
       <body>
         <Providers>
           <Navbar /> {children}
         </Providers>
-      </body>{" "}
+      </body>
     </html>
   );
 }

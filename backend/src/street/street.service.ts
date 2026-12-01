@@ -23,7 +23,6 @@ export class StreetService {
     private readonly uploadService: UploadService,
   ) {}
 
-  // Only expose public creator fields
   private baseQuery() {
     return this.streets
       .createQueryBuilder('street')
@@ -80,7 +79,6 @@ export class StreetService {
   }
 
   async create(dto: StreetDto, userId: number, files: UploadedImage[] = []) {
-    // Check real file bytes, not the client-supplied mimetype
     const verified: UploadedImage[] = [];
     for (const file of files) {
       const type = await fileTypeFromBuffer(file.buffer);
@@ -102,6 +100,7 @@ export class StreetService {
       this.streets.create({
         ...dto,
         description: dto.description ?? '',
+        status: StreetStatus.PENDING,
         createdById: userId,
         images: urls.map((url) => ({ url }) as StreetImage),
       }),
@@ -121,7 +120,6 @@ export class StreetService {
     if (!spot) throw new NotFoundException(`Street spot ${id} not found`);
     spot.status = status;
     await this.streets.save(spot);
-    // TODO: notify the creator once the notification module exists
     return { id, status };
   }
 
@@ -136,8 +134,13 @@ export class StreetService {
       .getMany();
   }
 
+  async hasCheckedIn(streetId: number, userId: number) {
+    const count = await this.checkIns.count({ where: { streetId, userId } });
+    return { checkedIn: count > 0 };
+  }
+
   async checkIn(streetId: number, userId: number) {
-    await this.findOne(streetId); // must exist and be approved
+    await this.findOne(streetId);
     if (await this.checkIns.findOne({ where: { streetId, userId } })) {
       throw new ConflictException('You have already checked in to this spot');
     }

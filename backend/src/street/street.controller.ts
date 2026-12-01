@@ -67,7 +67,6 @@ export class StreetController {
     @AuthUser() user: User,
     @UploadedFiles() files: { images?: UploadedImage[] },
   ) {
-    console.log('creating');
     return this.streetService.create(dto, user.id, files?.images ?? []);
   }
 
@@ -95,6 +94,12 @@ export class StreetController {
   @Get(':id/check-ins')
   getCheckIns(@Param('id', ParseIntPipe) id: number) {
     return this.streetService.getCheckIns(id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get(':id/check-ins/me')
+  hasCheckedIn(@Param('id', ParseIntPipe) id: number, @AuthUser() user: User) {
+    return this.streetService.hasCheckedIn(id, user.id);
   }
 
   @UseGuards(AuthGuard)

@@ -7,7 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuthContext } from "../../context/auth-context";
 
-// Limits match the backend EditUserDto
 const validator = z.object({
   username: z.string().min(3, "At least 3 characters").max(30, "Too long"),
   age: z
@@ -62,7 +61,6 @@ function EditForm({ setOpen }: { setOpen: (value: boolean) => void }) {
 
   const stance = watch("stance");
 
-  // Lock page scroll while the modal is open
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
@@ -70,7 +68,6 @@ function EditForm({ setOpen }: { setOpen: (value: boolean) => void }) {
     };
   }, []);
 
-  // Free the preview URL when it changes or the modal closes
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -101,9 +98,7 @@ function EditForm({ setOpen }: { setOpen: (value: boolean) => void }) {
         deleteImage,
       });
       setOpen(false);
-    } catch {
-      // the provider already showed an error toast
-    }
+    } catch {}
   };
 
   const avatar =
