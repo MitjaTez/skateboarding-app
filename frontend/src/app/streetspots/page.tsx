@@ -6,9 +6,10 @@ import { useInView } from "react-intersection-observer";
 
 import { useFetchStreetSpots } from "@/src/services/street-service";
 import type { StreetSpot } from "@/src/services/types";
+
+import Loader from "@/src/components/loader/Loader";
 import SpotCard from "@/src/components/cards/SpotCard";
 import GoTopButton from "@/src/components/buttons/GoTopButton";
-import Loader from "@/src/components/loader/Loader";
 
 const PAGE_SIZE = 10;
 const NO_IMAGE = "/images/no-image.png";
