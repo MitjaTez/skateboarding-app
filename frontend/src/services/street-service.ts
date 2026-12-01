@@ -30,9 +30,6 @@ export const useCreateStreetSpot = () => {
 
   return useMutation({
     mutationFn: async (data: CreateStreetSpotData) => {
-      console.log("Mutation triggered");
-      console.log("Data:", data);
-
       const form = new FormData();
 
       form.append("name", data.name);
@@ -48,26 +45,16 @@ export const useCreateStreetSpot = () => {
 
       data.images.forEach((file) => form.append("images", file));
 
-      console.log("Sending POST /street");
-
-      const response = await api.post("/street", form);
-
-      console.log("Response:", response.data);
-
-      return response.data;
+      return (await api.post("/street", form)).data;
     },
-
     onSuccess: () => {
-      console.log("Street spot created successfully");
       queryClient.invalidateQueries({ queryKey: ["streetSpots"] });
     },
-
-    onError: (error) => {
-      console.error("Street spot creation failed:", error);
-      handleError(error, "Failed to submit the spot");
-    },
+    onError: (error) => handleError(error, "Failed to submit the spot"),
   });
 };
+
+/* ------------------------------ Check-ins ----------------------------- */
 
 export const useFetchStreetCheckIns = (id?: number) =>
   useQuery<CheckIn[]>({
@@ -76,20 +63,32 @@ export const useFetchStreetCheckIns = (id?: number) =>
     enabled: !!id,
   });
 
+export const useHasCheckedIn = (id?: number, enabled = true) =>
+  useQuery<boolean>({
+    queryKey: ["streetCheckedIn", id],
+    queryFn: async () =>
+      (await api.get(`/street/${id}/check-ins/me`)).data.checkedIn,
+    enabled: enabled && !!id,
+  });
+
 export const useCheckInStreetSpot = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: number) =>
       (await api.post(`/street/${id}/check-ins`)).data,
     onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: ["streetCheckIns", id] });
       toast.success("Checked in successfully!");
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["streetCheckIns", id] }),
+        queryClient.invalidateQueries({ queryKey: ["streetCheckedIn", id] }),
+      ]);
     },
     onError: (error) => handleError(error, "Failed to check in"),
   });
 };
 
-// Admin hooks: used by the admin panel later
+/* ------------------------------- Admin -------------------------------- */
+
 export const useFetchAllStreetSpotsAdmin = (enabled = true) =>
   useQuery<{ data: StreetSpot[]; total: number }>({
     queryKey: ["streetSpotsAdmin"],
@@ -97,38 +96,48 @@ export const useFetchAllStreetSpotsAdmin = (enabled = true) =>
     enabled,
   });
 
-export const useApproveStreetSpot = () => {
+const useRefreshSpotLists = () => {
   const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["streetSpotsAdmin"] }),
+      queryClient.invalidateQueries({ queryKey: ["streetSpots"] }),
+    ]);
+};
+
+export const useApproveStreetSpot = () => {
+  const refresh = useRefreshSpotLists();
   return useMutation({
     mutationFn: async (id: number) =>
       (await api.patch(`/street/${id}/approve`)).data,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["streetSpotsAdmin"] });
-      queryClient.invalidateQueries({ queryKey: ["streetSpots"] });
+      toast.success("Street spot approved");
+      return refresh();
     },
     onError: (error) => handleError(error, "Failed to approve"),
   });
 };
 
 export const useDeclineStreetSpot = () => {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshSpotLists();
   return useMutation({
     mutationFn: async (id: number) =>
       (await api.patch(`/street/${id}/decline`)).data,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["streetSpotsAdmin"] }),
+    onSuccess: () => {
+      toast.success("Street spot declined");
+      return refresh();
+    },
     onError: (error) => handleError(error, "Failed to decline"),
   });
 };
 
 export const useDeleteStreetSpot = () => {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshSpotLists();
   return useMutation({
     mutationFn: async (id: number) => (await api.delete(`/street/${id}`)).data,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["streetSpotsAdmin"] });
-      queryClient.invalidateQueries({ queryKey: ["streetSpots"] });
       toast.success("Street spot deleted");
+      return refresh();
     },
     onError: (error) => handleError(error, "Failed to delete"),
   });

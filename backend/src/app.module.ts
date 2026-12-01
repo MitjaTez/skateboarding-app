@@ -12,6 +12,8 @@ import { UploadModule } from './upload/upload.module.js';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { StreetModule } from './street/street.module.js';
+import { StreetFavoritesModule } from './street-favorites/street-favorites.module.js';
+import { RatingsModule } from './ratings/ratings.module.js';
 
 @Module({
   imports: [
@@ -24,6 +26,8 @@ import { StreetModule } from './street/street.module.js';
     EmailModule,
     UploadModule,
     StreetModule,
+    StreetFavoritesModule,
+    RatingsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

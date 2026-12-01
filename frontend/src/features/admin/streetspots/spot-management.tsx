@@ -1,25 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  MdDelete,
-  MdCheckCircle,
-  MdVisibility,
-  MdSearch,
-} from "react-icons/md";
-import { X } from "lucide-react";
+import { Check, Eye, ImageOff, Search, Trash2, X } from "lucide-react";
 
 import {
   useFetchAllStreetSpotsAdmin,
   useApproveStreetSpot,
   useDeclineStreetSpot,
-  useFetchStreetSpotById,
   useDeleteStreetSpot,
 } from "../../../services/street-service";
 import { StreetSpot } from "@/src/services/types";
 import Loader from "@/src/components/loader/Loader";
 
-type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
+type SpotStatus = "PENDING" | "APPROVED" | "REJECTED";
+type StatusFilter = "ALL" | SpotStatus;
 
 const FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "ALL", label: "All" },
@@ -28,28 +22,47 @@ const FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "REJECTED", label: "Rejected" },
 ];
 
-const normalizeStatus = (status: string): Exclude<StatusFilter, "ALL"> =>
+const normalizeStatus = (status: string): SpotStatus =>
   status === "APPROVED" || status === "REJECTED" ? status : "PENDING";
 
-const STATUS_STYLES: Record<Exclude<StatusFilter, "ALL">, string> = {
-  APPROVED: "bg-green-50 text-green-700 ring-green-600/20",
-  REJECTED: "bg-red-50 text-red-700 ring-red-600/20",
-  PENDING: "bg-amber-50 text-amber-700 ring-amber-600/20",
+const STATUS_META: Record<
+  SpotStatus,
+  { label: string; badge: string; dot: string }
+> = {
+  APPROVED: {
+    label: "Approved",
+    badge: "bg-emerald-50 text-emerald-700 ring-emerald-600/15",
+    dot: "bg-emerald-500",
+  },
+  REJECTED: {
+    label: "Rejected",
+    badge: "bg-red-50 text-red-700 ring-red-600/15",
+    dot: "bg-red-500",
+  },
+  PENDING: {
+    label: "Pending",
+    badge: "bg-amber-50 text-amber-700 ring-amber-600/15",
+    dot: "bg-amber-500",
+  },
 };
 
-const STATUS_LABELS: Record<Exclude<StatusFilter, "ALL">, string> = {
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  PENDING: "Pending",
+const STATUS_ORDER: Record<SpotStatus, number> = {
+  PENDING: 0,
+  REJECTED: 1,
+  APPROVED: 2,
 };
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/30 focus-visible:ring-offset-1";
 
 function StatusBadge({ status }: { status: string }) {
-  const key = normalizeStatus(status);
+  const meta = STATUS_META[normalizeStatus(status)];
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${STATUS_STYLES[key]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${meta.badge}`}
     >
-      {STATUS_LABELS[key]}
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden />
+      {meta.label}
     </span>
   );
 }
@@ -70,45 +83,54 @@ function SpotCard({
 }: { spot: StreetSpot } & ActionHandlers) {
   const status = normalizeStatus(spot.status);
   const cover = spot.images?.[0]?.url;
+  const photoCount = spot.images?.length ?? 0;
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition hover:border-gray-300 hover:shadow-md">
+    <li className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
       <button
         type="button"
         onClick={() => onView(spot.id)}
         aria-label={`View ${spot.name}`}
-        className="relative block h-36 w-full bg-gray-100 text-left"
+        className={`relative block aspect-[16/10] w-full overflow-hidden bg-gray-100 text-left ${focusRing}`}
       >
         {cover ? (
           <img
             src={cover}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <span className="flex h-full items-center justify-center text-sm text-gray-400">
-            No photo
+          <span className="flex h-full flex-col items-center justify-center gap-1.5 text-gray-400">
+            <ImageOff className="h-5 w-5" aria-hidden />
+            <span className="text-xs">No photo</span>
           </span>
         )}
-        <span className="absolute left-3 top-3">
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 backdrop-blur">
           <StatusBadge status={spot.status} />
         </span>
+        {photoCount > 1 && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white backdrop-blur">
+            {photoCount} photos
+          </span>
+        )}
       </button>
 
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <h3 className="truncate font-semibold text-gray-900">{spot.name}</h3>
+      <div className="flex flex-1 flex-col gap-0.5 px-4 pb-3 pt-4">
+        <h3 className="truncate text-base font-semibold text-gray-900">
+          {spot.name}
+        </h3>
         <p className="text-xs text-gray-500">Spot #{spot.id}</p>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-gray-100 p-3">
+      <div className="flex items-center gap-2 px-3 pb-3">
         <button
           type="button"
           onClick={() => onApprove(spot.id)}
           disabled={status === "APPROVED"}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gray-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 ${focusRing}`}
         >
-          <MdCheckCircle className="text-base" />
+          <Check className="h-4 w-4" aria-hidden />
           Approve
         </button>
 
@@ -116,9 +138,9 @@ function SpotCard({
           type="button"
           onClick={() => onDecline(spot.id)}
           disabled={status === "REJECTED"}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-orange-50 px-3 py-2 text-sm font-medium text-orange-700 transition hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:border-gray-200 disabled:hover:bg-white ${focusRing}`}
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden />
           Decline
         </button>
 
@@ -127,9 +149,9 @@ function SpotCard({
           onClick={() => onView(spot.id)}
           title="View details"
           aria-label={`View ${spot.name}`}
-          className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
+          className={`rounded-xl p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 ${focusRing}`}
         >
-          <MdVisibility className="text-lg" />
+          <Eye className="h-[18px] w-[18px]" />
         </button>
 
         <button
@@ -137,9 +159,9 @@ function SpotCard({
           onClick={() => onDelete(spot.id)}
           title="Delete spot"
           aria-label={`Delete ${spot.name}`}
-          className="rounded-lg p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
+          className={`rounded-xl p-2 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 ${focusRing}`}
         >
-          <MdDelete className="text-lg" />
+          <Trash2 className="h-[18px] w-[18px]" />
         </button>
       </div>
     </li>
@@ -148,18 +170,17 @@ function SpotCard({
 
 function SpotDrawer({
   spot,
-  isLoading,
   onClose,
   onApprove,
   onDecline,
 }: {
   spot: StreetSpot | undefined;
-  isLoading: boolean;
   onClose: () => void;
   onApprove: (id: number) => void;
   onDecline: (id: number) => void;
 }) {
   const status = spot ? normalizeStatus(spot.status) : undefined;
+  const [cover, ...rest] = spot?.images ?? [];
 
   const details = spot
     ? [
@@ -172,7 +193,7 @@ function SpotDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-stretch sm:justify-end"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-gray-900/40 backdrop-blur-sm sm:items-stretch sm:justify-end"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -181,19 +202,18 @@ function SpotDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="spot-drawer-title"
-        className="flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:max-h-none sm:max-w-md sm:rounded-none"
+        className="flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-white shadow-2xl sm:max-h-none sm:max-w-md sm:rounded-none sm:rounded-l-3xl"
       >
-        {/* Header */}
         <header className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 px-5 py-4">
           <div className="min-w-0">
             <h2
               id="spot-drawer-title"
-              className="truncate text-lg font-semibold text-gray-900"
+              className="truncate text-lg font-semibold tracking-tight text-gray-900"
             >
               {spot?.name ?? "Street spot"}
             </h2>
             {spot && (
-              <div className="mt-1.5 flex items-center gap-2">
+              <div className="mt-2 flex items-center gap-2">
                 <StatusBadge status={spot.status} />
                 <span className="text-xs text-gray-500">Spot #{spot.id}</span>
               </div>
@@ -204,50 +224,56 @@ function SpotDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close details"
-            className="shrink-0 rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+            className={`shrink-0 rounded-xl p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 ${focusRing}`}
           >
             <X className="h-5 w-5" />
           </button>
         </header>
 
-        {/* Body */}
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
-          {isLoading ? (
-            <div className="flex justify-center py-12">
-              <Loader />
-            </div>
-          ) : !spot ? (
+          {!spot ? (
             <p className="py-8 text-center text-sm text-gray-500">
               This street spot could not be loaded.
             </p>
           ) : (
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-6">
+              {cover && (
+                <img
+                  src={cover.url}
+                  alt={`${spot.name} - main photo`}
+                  className="aspect-[16/10] w-full rounded-2xl object-cover"
+                />
+              )}
+
               {spot.description && (
                 <p className="text-sm leading-relaxed text-gray-600">
                   {spot.description}
                 </p>
               )}
 
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-xl bg-gray-50 p-4">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200">
                 {details.map(({ label, value }) => (
-                  <div key={label} className="flex flex-col gap-0.5">
+                  <div
+                    key={label}
+                    className="flex flex-col gap-0.5 bg-white p-4"
+                  >
                     <dt className="text-xs text-gray-500">{label}</dt>
-                    <dd className="text-sm font-medium text-gray-800">
+                    <dd className="text-sm font-medium text-gray-900">
                       {value ?? "—"}
                     </dd>
                   </div>
                 ))}
               </dl>
 
-              {(spot.images?.length ?? 0) > 0 && (
-                <div className="flex flex-col gap-3">
-                  {spot.images?.map((image, index) => (
+              {rest.length > 0 && (
+                <div className="grid grid-cols-2 gap-2">
+                  {rest.map((image, index) => (
                     <img
                       key={image.id ?? image.url}
                       src={image.url}
-                      alt={`${spot.name} - photo ${index + 1}`}
+                      alt={`${spot.name} - photo ${index + 2}`}
                       loading="lazy"
-                      className="h-52 w-full rounded-xl object-cover sm:h-60"
+                      className="aspect-square w-full rounded-xl object-cover"
                     />
                   ))}
                 </div>
@@ -265,7 +291,7 @@ function SpotDrawer({
                 onClose();
               }}
               disabled={status === "REJECTED"}
-              className="flex-1 rounded-xl bg-orange-50 py-2.5 text-sm font-medium text-orange-700 transition hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-40"
+              className={`flex-1 rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-white ${focusRing}`}
             >
               Decline
             </button>
@@ -277,13 +303,21 @@ function SpotDrawer({
                 onClose();
               }}
               disabled={status === "APPROVED"}
-              className="flex-1 rounded-xl bg-green-600 py-2.5 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className={`flex-1 rounded-xl bg-gray-900 py-2.5 text-sm font-medium text-white transition-colors hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 ${focusRing}`}
             >
               Approve
             </button>
           </footer>
         )}
       </aside>
+    </div>
+  );
+}
+
+function EmptyMessage({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-gray-300 bg-white/50 px-4 py-16 text-center text-sm text-gray-500">
+      {children}
     </div>
   );
 }
@@ -295,14 +329,16 @@ export default function SpotManagement() {
 
   const { data: spotsData, isLoading, isError } = useFetchAllStreetSpotsAdmin();
 
-  const { data: viewSpot, isLoading: isLoadingSpot } =
-    useFetchStreetSpotById(viewSpotId);
-
   const { mutate: approve } = useApproveStreetSpot();
   const { mutate: decline } = useDeclineStreetSpot();
   const { mutate: deleteStreet } = useDeleteStreetSpot();
 
   const spots: StreetSpot[] = useMemo(() => spotsData?.data ?? [], [spotsData]);
+
+  const viewSpot = useMemo(
+    () => spots.find((spot) => spot.id === viewSpotId),
+    [spots, viewSpotId],
+  );
 
   const counts = useMemo(() => {
     const result: Record<StatusFilter, number> = {
@@ -317,15 +353,21 @@ export default function SpotManagement() {
 
   const visibleSpots = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return spots.filter((spot) => {
-      const matchesFilter =
-        filter === "ALL" || normalizeStatus(spot.status) === filter;
-      const matchesQuery =
-        !term ||
-        spot.name.toLowerCase().includes(term) ||
-        String(spot.id).includes(term);
-      return matchesFilter && matchesQuery;
-    });
+    return spots
+      .filter((spot) => {
+        const matchesFilter =
+          filter === "ALL" || normalizeStatus(spot.status) === filter;
+        const matchesQuery =
+          !term ||
+          spot.name.toLowerCase().includes(term) ||
+          String(spot.id).includes(term);
+        return matchesFilter && matchesQuery;
+      })
+      .sort(
+        (a, b) =>
+          STATUS_ORDER[normalizeStatus(a.status)] -
+            STATUS_ORDER[normalizeStatus(b.status)] || b.id - a.id,
+      );
   }, [spots, filter, query]);
 
   const handleDelete = (id: number) => {
@@ -355,7 +397,7 @@ export default function SpotManagement() {
 
   if (isLoading) {
     return (
-      <div className="flex w-full justify-center py-12">
+      <div className="flex w-full justify-center py-16">
         <Loader />
       </div>
     );
@@ -363,28 +405,22 @@ export default function SpotManagement() {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        Failed to load street spots. Please try again.
+      <div
+        role="alert"
+        className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      >
+        Couldn’t load street spots. Refresh the page to try again.
       </div>
     );
   }
 
   return (
     <div className="w-full">
-      <div className="mb-5">
-        <h2 className="text-xl font-semibold text-gray-900">
-          Street spot management
-        </h2>
-        <p className="mt-1 text-sm text-gray-500">
-          Review, approve or decline submitted street spots.
-        </p>
-      </div>
-
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
           aria-label="Filter by status"
-          className="flex gap-1 overflow-x-auto rounded-xl bg-gray-100 p-1"
+          className="flex w-full gap-1 overflow-x-auto rounded-xl border border-gray-200/80 bg-white p-1 shadow-sm [scrollbar-width:none] lg:w-auto [&::-webkit-scrollbar]:hidden"
         >
           {FILTERS.map(({ value, label }) => {
             const active = filter === value;
@@ -395,38 +431,47 @@ export default function SpotManagement() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(value)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${focusRing} ${
                   active
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-600 hover:text-gray-900"
+                    ? "bg-gray-900 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                 }`}
               >
                 {label}
-                <span className="text-xs text-gray-400">{counts[value]}</span>
+                <span
+                  className={`rounded-full px-1.5 text-xs tabular-nums ${
+                    active
+                      ? "bg-white/20 text-white"
+                      : "bg-gray-100 text-gray-500"
+                  }`}
+                >
+                  {counts[value]}
+                </span>
               </button>
             );
           })}
         </div>
 
         <div className="relative w-full lg:w-72">
-          <MdSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-gray-400" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+            aria-hidden
+          />
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by name or ID"
             aria-label="Search street spots"
-            className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-gray-400 focus:outline-none"
+            className="w-full rounded-xl border border-gray-200/80 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
           />
         </div>
       </div>
 
       {spots.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-300 py-16 text-center text-sm text-gray-500">
-          No street spots have been submitted yet.
-        </div>
+        <EmptyMessage>No street spots have been submitted yet.</EmptyMessage>
       ) : visibleSpots.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-300 py-16 text-center text-sm text-gray-500">
+        <EmptyMessage>
           No spots match your filters.
           <button
             type="button"
@@ -434,13 +479,13 @@ export default function SpotManagement() {
               setFilter("ALL");
               setQuery("");
             }}
-            className="ml-1 font-medium text-gray-900 underline"
+            className="ml-1 font-medium text-gray-900 underline underline-offset-2"
           >
             Clear filters
           </button>
-        </div>
+        </EmptyMessage>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {visibleSpots.map((spot) => (
             <SpotCard
               key={spot.id}
@@ -457,7 +502,6 @@ export default function SpotManagement() {
       {viewSpotId !== undefined && (
         <SpotDrawer
           spot={viewSpot}
-          isLoading={isLoadingSpot}
           onClose={closeDrawer}
           onApprove={approve}
           onDecline={decline}

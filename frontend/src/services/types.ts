@@ -103,3 +103,29 @@ export interface AdminUser extends Omit<UserType, "profileImage"> {
   isBlocked: boolean;
   profileImageUrl: string | null;
 }
+
+export interface FavoritePayload {
+  streetSpotId: number;
+  favorite?: boolean;
+}
+
+export interface PaginationParams {
+  limit?: number;
+  offset?: number;
+}
+
+export interface StreetFavorite {
+  id: number;
+  userId: number;
+  streetSpotId: number;
+  createdAt: string;
+  streetSpot: Omit<StreetSpot, "createdBy">;
+}
+
+export interface FavoritesResponse {
+  data: StreetFavorite[];
+  total: number;
+  limit: number;
+  offset: number;
+  nextPage: number | null;
+}
