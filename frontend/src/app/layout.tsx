@@ -20,7 +20,11 @@ const playfair = Playfair_Display({
 const roboto = Roboto({ subsets: ["latin"], variable: "--font-roboto" });
 
 export const metadata: Metadata = {
-  title: "Skateboarding Slovenija",
+  title: {
+    default: "Skateboarding Slovenia",
+    template: "%s | Skateboarding Slovenia",
+  },
+  description: "Discover, share, and explore the best skate spots in Slovenia.",
 };
 
 export default function RootLayout({
