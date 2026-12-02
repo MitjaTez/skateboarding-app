@@ -129,3 +129,22 @@ export interface FavoritesResponse {
   offset: number;
   nextPage: number | null;
 }
+
+export interface EventItem {
+  id: number;
+  title: string | null;
+  description: string;
+  date: string; // 'YYYY-MM-DD'
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateEventData {
+  title?: string;
+  description: string;
+  date: string;
+}
+
+export type UpdateEventData = Partial<CreateEventData>;
+
+export type UpdateEventVariables = UpdateEventData & { id: number };

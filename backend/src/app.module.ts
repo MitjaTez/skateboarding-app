@@ -14,6 +14,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { StreetModule } from './street/street.module.js';
 import { StreetFavoritesModule } from './street-favorites/street-favorites.module.js';
 import { RatingsModule } from './ratings/ratings.module.js';
+import { EventsModule } from './events/events.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { RatingsModule } from './ratings/ratings.module.js';
     StreetModule,
     StreetFavoritesModule,
     RatingsModule,
+    EventsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { Users, Newspaper, CalendarDays, Trees, MapPin } from "lucide-react";
 import SpotManagement from "./streetspots/spot-management";
 import UserManagement from "./users/user-management";
+import EventForm from "@/src/app/admin-panel/components/events/page";
 
 type Tab = {
   id: string;
@@ -34,6 +35,7 @@ const tabs: Tab[] = [
     label: "Events",
     description: "Manage upcoming and past events.",
     icon: CalendarDays,
+    content: <EventForm />,
   },
   {
     id: "skateparks",
@@ -58,7 +60,6 @@ export default function AdminPanel() {
   return (
     <div className="min-h-screen w-full bg-main-background pb-20">
       <div className="mx-auto flex w-full max-w-[1300px] flex-col gap-6 px-3 pt-10 sm:px-6 sm:pt-16 md:flex-row md:items-start">
-        {/* Navigation */}
         <nav
           aria-label="Admin sections"
           className="w-full shrink-0 md:sticky md:top-24 md:w-64"
@@ -113,13 +114,7 @@ export default function AdminPanel() {
             <p className="mt-1 text-sm text-gray-500">{active.description}</p>
           </header>
 
-          <section
-            className={
-              active.bare
-                ? ""
-                : "rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-6"
-            }
-          >
+          <section className={active.bare ? "" : "p-4 shadow-sm sm:p-6"}>
             {active.content ?? <EmptyState tab={active} />}
           </section>
         </main>
