@@ -6,6 +6,7 @@ import { Users, Newspaper, CalendarDays, Trees, MapPin } from "lucide-react";
 import SpotManagement from "./streetspots/spot-management";
 import UserManagement from "./users/user-management";
 import EventForm from "@/src/app/admin-panel/components/events/page";
+import ArticleManagement from "./articles/article-management";
 
 type Tab = {
   id: string;
@@ -29,6 +30,7 @@ const tabs: Tab[] = [
     label: "Articles",
     description: "Publish and edit articles.",
     icon: Newspaper,
+    content: <ArticleManagement />,
   },
   {
     id: "events",

@@ -1,7 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
+import { ARTICLE_MAX_IMAGE_BYTES } from '../article/article.constants.js';
 
 export interface UploadedImage {
   mimetype: string;
@@ -14,7 +19,6 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
 };
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 @Injectable()
 export class UploadService {
@@ -34,7 +38,6 @@ export class UploadService {
     });
   }
 
-  /** Validates, uploads under a generated key, returns the public URL. */
   async uploadImage(folder: string, file: UploadedImage): Promise<string> {
     const ext = ALLOWED_IMAGE_TYPES[file.mimetype];
     if (!ext) {
@@ -42,7 +45,7 @@ export class UploadService {
         'Only JPEG, PNG or WebP images are allowed',
       );
     }
-    if (file.size > MAX_IMAGE_BYTES) {
+    if (file.size > ARTICLE_MAX_IMAGE_BYTES) {
       throw new BadRequestException('Image must be under 5 MB');
     }
 
@@ -56,6 +59,18 @@ export class UploadService {
       }),
     );
     return this.getUrl(key);
+  }
+
+  async deleteByUrl(url: string): Promise<void> {
+    const prefix = this.getUrl('');
+    if (!url.startsWith(prefix)) return;
+
+    await this.s3Client.send(
+      new DeleteObjectCommand({
+        Bucket: this.bucketName,
+        Key: url.slice(prefix.length),
+      }),
+    );
   }
 
   getUrl(key: string): string {
