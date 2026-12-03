@@ -148,3 +148,35 @@ export interface CreateEventData {
 export type UpdateEventData = Partial<CreateEventData>;
 
 export type UpdateEventVariables = UpdateEventData & { id: number };
+
+export interface ArticleImageItem {
+  id: number;
+  url: string;
+}
+
+export interface ArticleItem {
+  id: number;
+  title: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  images: ArticleImageItem[];
+}
+
+export interface CreateArticleData {
+  title: string;
+  description: string;
+  images: File[];
+}
+
+export interface UpdateArticleVariables {
+  id: number;
+  title?: string;
+  description?: string;
+  images?: File[];
+}
+
+export interface DeleteArticleImageVariables {
+  articleId: number;
+  imageId: number;
+}
