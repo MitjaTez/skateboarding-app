@@ -1,0 +1,55 @@
+.rdp-root {
+  --rdp-accent-color: #e8ff47;
+  --rdp-background-color: rgba(232, 255, 71, 0.1);
+  color: #e0e0e0;
+}
+
+.rdp-root .rdp-day_button {
+  color: #e0e0e0;
+}
+
+.rdp-root .rdp-outside .rdp-day_button {
+  color: #888888;
+  opacity: 0.4;
+}
+
+.rdp-root .rdp-weekday {
+  color: #888888;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rdp-root .rdp-month_caption {
+  color: #e0e0e0;
+  font-weight: 600;
+}
+
+.rdp-root .rdp-nav button {
+  color: #888888;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.rdp-root .rdp-nav button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #e0e0e0;
+}
+
+.rdp-root .rdp-today .rdp-day_button {
+  border: 1px solid rgba(232, 255, 71, 0.4);
+  border-radius: 50%;
+  color: #e8ff47;
+  font-weight: 700;
+}
+
+.marked-day .rdp-day_button {
+  background-color: #e8ff47 !important;
+  color: #0f0f0f !important;
+  border-radius: 50% !important;
+  font-weight: 700 !important;
+}
+
+.marked-day .rdp-day_button:hover {
+  opacity: 0.75;
+}
