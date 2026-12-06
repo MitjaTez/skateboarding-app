@@ -86,7 +86,7 @@ export default function NewsPage() {
                 id={article.id}
                 title={article.title}
                 description={article.description}
-                url={article.images[0]?.url}
+                url={article.image ?? undefined}
               />
             ))}
           </div>

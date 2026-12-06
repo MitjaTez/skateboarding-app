@@ -3,7 +3,6 @@ import { Abel, Playfair_Display, Roboto, Geist } from "next/font/google";
 import "./globals.css";
 import { Providers } from "../providers/Providers";
 import Navbar from "../components/navigation/Navbar";
-import RegisterPage from "./(auth)/register/page";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });

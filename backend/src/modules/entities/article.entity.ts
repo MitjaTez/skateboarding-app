@@ -2,12 +2,9 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  OneToMany,
   PrimaryGeneratedColumn,
-  type Relation,
   UpdateDateColumn,
 } from 'typeorm';
-import { ArticleImage } from './article-image.entity.js';
 
 @Entity()
 export class Article {
@@ -20,14 +17,12 @@ export class Article {
   @Column({ type: 'text' })
   description: string;
 
+  @Column({ type: 'text', nullable: true })
+  image: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
   @UpdateDateColumn()
   updatedAt: Date;
-
-  @OneToMany(() => ArticleImage, (image) => image.article, {
-    cascade: true,
-  })
-  images: Relation<ArticleImage[]>;
 }
