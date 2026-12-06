@@ -9,21 +9,18 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  UploadedFiles,
+  UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ArticleService } from './article.service.js';
 import { Article } from '../modules/entities/article.entity.js';
 import { ArticleDto } from './dto/article.dto.js';
 import { UpdateArticleDto } from './dto/update-article.dto.js';
-import {
-  ARTICLE_MAX_IMAGES,
-  ARTICLE_MAX_IMAGE_BYTES,
-} from './article.constants.js';
+import { ARTICLE_MAX_IMAGE_BYTES } from './article.constants.js';
 
 // Multer limits stop oversized uploads before they are buffered in memory
-const imagesInterceptor = FilesInterceptor('images', ARTICLE_MAX_IMAGES, {
+const imageInterceptor = FileInterceptor('image', {
   limits: { fileSize: ARTICLE_MAX_IMAGE_BYTES },
 });
 
@@ -42,31 +39,22 @@ export class ArticleController {
   }
 
   @Post()
-  @UseInterceptors(imagesInterceptor)
+  @UseInterceptors(imageInterceptor)
   create(
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFile() file: Express.Multer.File | undefined,
     @Body() dto: ArticleDto,
   ): Promise<Article> {
-    return this.articleService.create(dto, files);
+    return this.articleService.create(dto, file);
   }
 
   @Patch(':id')
-  @UseInterceptors(imagesInterceptor)
+  @UseInterceptors(imageInterceptor)
   update(
     @Param('id', ParseIntPipe) id: number,
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFile() file: Express.Multer.File | undefined,
     @Body() dto: UpdateArticleDto,
   ): Promise<Article> {
-    return this.articleService.update(id, dto, files);
-  }
-
-  @Delete(':id/images/:imageId')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  removeImage(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('imageId', ParseIntPipe) imageId: number,
-  ): Promise<void> {
-    return this.articleService.removeImage(id, imageId);
+    return this.articleService.update(id, dto, file);
   }
 
   @Delete(':id')

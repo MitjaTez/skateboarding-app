@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import clsx from "clsx";
 
-type TextNames =
+type DesktopNames =
   | "D/128 Semibold"
   | "D/100 Semibold"
   | "D/80 Semibold"
@@ -31,7 +31,9 @@ type TextNames =
   | "D/Uppercase/15"
   | "D/Uppercase/14"
   | "D/Uppercase/12"
-  | "D/Uppercase/10"
+  | "D/Uppercase/10";
+
+type MobileNames =
   | "M/50"
   | "M/44"
   | "M/40"
@@ -47,60 +49,17 @@ type TextNames =
   | "M/Uppercase/14"
   | "M/Uppercase/11";
 
+type TextNames = DesktopNames | MobileNames;
+
 interface TextProps {
   name: TextNames;
+  mobile?: MobileNames;
   color: string;
   className?: string;
   children: ReactNode;
 }
 
-const classNames: Record<TextNames, string> = {
-  "D/128 Semibold":
-    "font-semibold sm:text-[4.25rem] sm:leading-[4.5rem] md:text-[4.875rem] md:leading-[5.125rem] lg:text-[6.75rem] lg:leading-[7rem] xl:text-[8rem] xl:leading-[7.625rem] tracking-[-0.04em]",
-  "D/100 Semibold":
-    "font-semibold text-[6.25rem] leading-[100px] tracking-[-0.04em]",
-  "D/80 Semibold":
-    "font-semibold text-[5rem] leading-[75px] tracking-[-0.03em]",
-  "D/70 Semibold":
-    "font-semibold text-[4.375rem] leading-[70px] tracking-[-0.04em]",
-  "D/57 Semibold":
-    "font-semibold text-[3.5625rem] leading-[70px] tracking-[-0.02em]",
-  "D/48 Semibold":
-    "font-semibold text-[48px] leading-[53px] tracking-[-0.02em]",
-  "D/44 Regular":
-    "font-normal text-[2.75rem] leading-[50px] tracking-[-0.02em]",
-  "D/35 Semibold": "font-normal text-[35px] leading-[40px] tracking-[-0.02em]",
-  "D/32 Semibold":
-    "font-normal text-[2rem] leading-[2.375rem] tracking-[0.02em]",
-  "D/32 Regular":
-    "font-normal text-[2rem] leading-[2.375rem] tracking-[0.02em]",
-  "D/28 Medium": "font-semibold text-[1.6rem] leading-[39px]",
-  "D/24 Regular": "font-normal text-[1.5rem] leading-[140%] tracking-[-0.04em]",
-  "D/24 Medium": "font-medium text-[1.5rem] leading-[140%]",
-  "D/22 Regular": "font-normal text-[1.375rem] leading-[140%]",
-  "D/22 Medium": "font-medium text-[1.375rem] leading-[140%]",
-  "D/20 Regular": "font-normal text-[1.25rem] leading-[140%]",
-  "D/20 Medium": "font-medium text-[1.25rem] leading-[140%]",
-  "D/18 Regular": "font-normal text-[1.125rem] leading-[150%]",
-  "D/18 Medium": "font-medium text-[1.125rem] leading-[120%]",
-  "D/18 Medium Menu":
-    "font-medium text-[1.125rem] leading-[120%] tracking-[-0.02em]",
-  "D/16 Regular": "font-normal text-[1rem] leading-[140%]",
-  "D/16 Medium": "font-medium text-[1rem] leading-[140%]",
-  "D/14 Regular": "font-normal text-[0.875rem] leading-[140%]",
-  "D/14 Medium": "font-medium text-[0.875rem] leading-[140%]",
-  "D/12 Regular":
-    "font-normal text-[0.75rem] leading-[140%] tracking-[-0.02em]",
-  "D/Uppercase/18":
-    "font-medium text-[1.125rem] leading-[120%] tracking-[0.04em] uppercase",
-  "D/Uppercase/15":
-    "font-medium text-[0.9375rem] leading-[1.125rem] tracking-[0.04em] uppercase",
-  "D/Uppercase/14":
-    "font-medium text-[0.875rem] leading-[120%] tracking-[0.05em] uppercase",
-  "D/Uppercase/12":
-    "font-medium text-[0.75rem] leading-[120%] tracking-[0.04em] uppercase",
-  "D/Uppercase/10":
-    "font-medium text-[0.625rem] leading-[120%] tracking-[0.04em]",
+const mobileClassNames: Record<MobileNames, string> = {
   "M/50": "font-semibold text-[3.125rem] leading-[100%] tracking-[-0.04em]",
   "M/44": "font-semibold text-[2.75rem] leading-[2.625rem] tracking-[-0.03em]",
   "M/40": "font-semibold text-[2.5rem] leading-[40px] tracking-[-0.01em]",
@@ -120,9 +79,84 @@ const classNames: Record<TextNames, string> = {
     "font-medium text-[0.6875rem] leading-[120%] tracking-[0.04em] uppercase",
 };
 
-const Text = ({ name, color, className, children }: TextProps) => {
+const desktopClassNames: Record<DesktopNames, string> = {
+  "D/128 Semibold":
+    "sm:font-semibold sm:text-[4.25rem] sm:leading-[4.5rem] md:text-[4.875rem] md:leading-[5.125rem] lg:text-[6.75rem] lg:leading-[7rem] xl:text-[8rem] xl:leading-[7.625rem] sm:tracking-[-0.04em]",
+  "D/100 Semibold":
+    "md:font-semibold md:text-[6.25rem] md:leading-[100px] md:tracking-[-0.04em]",
+  "D/80 Semibold":
+    "md:font-semibold md:text-[5rem] md:leading-[75px] md:tracking-[-0.03em]",
+  "D/70 Semibold":
+    "md:font-semibold md:text-[4.375rem] md:leading-[70px] md:tracking-[-0.04em]",
+  "D/57 Semibold":
+    "md:font-semibold md:text-[3.5625rem] md:leading-[70px] md:tracking-[-0.02em]",
+  "D/48 Semibold":
+    "md:font-semibold md:text-[48px] md:leading-[53px] md:tracking-[-0.02em]",
+  "D/44 Regular":
+    "md:font-normal md:text-[2.75rem] md:leading-[50px] md:tracking-[-0.02em]",
+  "D/35 Semibold":
+    "md:font-normal md:text-[35px] md:leading-[40px] md:tracking-[-0.02em]",
+  "D/32 Semibold":
+    "md:font-normal md:text-[2rem] md:leading-[2.375rem] md:tracking-[0.02em]",
+  "D/32 Regular":
+    "md:font-normal md:text-[2rem] md:leading-[2.375rem] md:tracking-[0.02em]",
+  "D/28 Medium":
+    "md:font-semibold md:text-[1.6rem] md:leading-[39px] md:tracking-normal",
+  "D/24 Regular":
+    "md:font-normal md:text-[1.5rem] md:leading-[140%] md:tracking-[-0.04em]",
+  "D/24 Medium":
+    "md:font-medium md:text-[1.5rem] md:leading-[140%] md:tracking-normal",
+  "D/22 Regular":
+    "md:font-normal md:text-[1.375rem] md:leading-[140%] md:tracking-normal",
+  "D/22 Medium":
+    "md:font-medium md:text-[1.375rem] md:leading-[140%] md:tracking-normal",
+  "D/20 Regular":
+    "md:font-normal md:text-[1.25rem] md:leading-[140%] md:tracking-normal",
+  "D/20 Medium":
+    "md:font-medium md:text-[1.25rem] md:leading-[140%] md:tracking-normal",
+  "D/18 Regular":
+    "md:font-normal md:text-[1.125rem] md:leading-[150%] md:tracking-normal",
+  "D/18 Medium":
+    "md:font-medium md:text-[1.125rem] md:leading-[120%] md:tracking-normal",
+  "D/18 Medium Menu":
+    "md:font-medium md:text-[1.125rem] md:leading-[120%] md:tracking-[-0.02em]",
+  "D/16 Regular":
+    "md:font-normal md:text-[1rem] md:leading-[140%] md:tracking-normal",
+  "D/16 Medium":
+    "md:font-medium md:text-[1rem] md:leading-[140%] md:tracking-normal",
+  "D/14 Regular":
+    "md:font-normal md:text-[0.875rem] md:leading-[140%] md:tracking-normal",
+  "D/14 Medium":
+    "md:font-medium md:text-[0.875rem] md:leading-[140%] md:tracking-normal",
+  "D/12 Regular":
+    "md:font-normal md:text-[0.75rem] md:leading-[140%] md:tracking-[-0.02em]",
+  "D/Uppercase/18":
+    "md:font-medium md:text-[1.125rem] md:leading-[120%] md:tracking-[0.04em] md:uppercase",
+  "D/Uppercase/15":
+    "md:font-medium md:text-[0.9375rem] md:leading-[1.125rem] md:tracking-[0.04em] md:uppercase",
+  "D/Uppercase/14":
+    "md:font-medium md:text-[0.875rem] md:leading-[120%] md:tracking-[0.05em] md:uppercase",
+  "D/Uppercase/12":
+    "md:font-medium md:text-[0.75rem] md:leading-[120%] md:tracking-[0.04em] md:uppercase",
+  "D/Uppercase/10":
+    "md:font-medium md:text-[0.625rem] md:leading-[120%] md:tracking-[0.04em]",
+};
+
+const isDesktopName = (name: TextNames): name is DesktopNames =>
+  name.startsWith("D/");
+
+const Text = ({ name, mobile, color, className, children }: TextProps) => {
   return (
-    <span className={clsx("font", classNames[name], color, className)}>
+    <span
+      className={clsx(
+        "font",
+        isDesktopName(name)
+          ? [mobile && mobileClassNames[mobile], desktopClassNames[name]]
+          : mobileClassNames[name],
+        color,
+        className,
+      )}
+    >
       {children}
     </span>
   );

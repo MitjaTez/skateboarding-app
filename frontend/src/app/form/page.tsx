@@ -30,7 +30,6 @@ const StreetMap = dynamic(
   },
 );
 
-// Limits and values match the backend StreetDto
 const validator = z.object({
   name: z.string().min(1, "Name is required").max(100, "Name is too long"),
   spotType: z.enum(spotTypeOptions, { message: "Type is required" }),
@@ -145,9 +144,7 @@ export default function StreetSpotFormPage() {
       });
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
-      // the hook already showed an error toast
-    }
+    } catch {}
   };
 
   const addAnother = () => {
