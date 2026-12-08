@@ -7,6 +7,7 @@ import SpotManagement from "./streetspots/spot-management";
 import UserManagement from "./users/user-management";
 import EventForm from "@/src/app/admin-panel/components/events/page";
 import ArticleManagement from "./articles/article-management";
+import SkateparkManagement from "./skateparks/skatepark-management";
 
 type Tab = {
   id: string;
@@ -44,6 +45,7 @@ const tabs: Tab[] = [
     label: "Skateparks",
     description: "Keep skatepark listings accurate.",
     icon: Trees,
+    content: <SkateparkManagement />,
   },
   {
     id: "spots",
