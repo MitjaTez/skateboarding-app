@@ -1,9 +1,11 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
 import "./Calendar.css";
 import { motion, AnimatePresence } from "framer-motion";
-import Loader from "../../../components/loader/Loader";
+import Loader from "@/src/components/loader/Loader";
 import { useFetchEvents } from "@/src/services/event-service";
 import Text from "@/src/components/text/Text";
 
@@ -132,7 +134,12 @@ const EventModal = ({
 
 export function Calendar() {
   const [selectedDay, setSelectedDay] = useState<SelectedDay | null>(null);
+  const [mounted, setMounted] = useState(false);
   const { data: eventData, isLoading, isError } = useFetchEvents();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const events: CalendarEvent[] = useMemo(
     () =>
@@ -180,18 +187,22 @@ export function Calendar() {
       )}
 
       <div className="flex-1 overflow-hidden">
-        <DayPicker
-          className="rdp-root flex w-full justify-center"
-          mode="single"
-          modifiers={{
-            marked: (date) => findEvents(date).length > 0,
-          }}
-          modifiersClassNames={{
-            marked: "marked-day",
-            selected: "border-none",
-          }}
-          onDayClick={handleDayClick}
-        />
+        {mounted ? (
+          <DayPicker
+            className="rdp-root flex w-full justify-center"
+            mode="single"
+            modifiers={{
+              marked: (date) => findEvents(date).length > 0,
+            }}
+            modifiersClassNames={{
+              marked: "marked-day",
+              selected: "border-none",
+            }}
+            onDayClick={handleDayClick}
+          />
+        ) : (
+          <div className="h-[18rem]" />
+        )}
       </div>
 
       <AnimatePresence>

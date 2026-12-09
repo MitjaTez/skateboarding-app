@@ -2,9 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import HeroSection from "../features/home/HeroSection";
-import { Calendar } from "../features/home/calendar/Calendar";
-import NewsPage from "./news/page";
 import NewsSection from "../features/home/NewsSection";
+import LatestSpots from "../features/home/LatestSpots";
 
 const ROUTES: Record<string, string> = {
   skateparks: "/skateparks",
@@ -30,8 +29,10 @@ export default function Home() {
           <NewsSection />
         </div>
       </section>
-      <section className="flex w-full justify-center bg-[#141414] px-4 py-16">
-        <Calendar />
+      <section className="w-full bg-[#141414] px-4 py-16">
+        <div className="mx-auto grid w-full max-w-7xl  items-center gap-4 ">
+          <LatestSpots />
+        </div>
       </section>
     </div>
   );

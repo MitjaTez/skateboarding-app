@@ -45,6 +45,10 @@ export class SkateparksController {
     return this.skateparksService.findAll();
   }
 
+  @Get('latest')
+  findLatest() {
+    return this.skateparksService.findLatest();
+  }
   @Get(':id')
   getOne(@Param('id', ParseIntPipe) id: number): Promise<Skatepark> {
     return this.skateparksService.findOne(id);
