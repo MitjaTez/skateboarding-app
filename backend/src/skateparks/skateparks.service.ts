@@ -25,6 +25,14 @@ export class SkateparksService {
     return this.skateparks.find({ relations: { images: true } });
   }
 
+  findLatest() {
+    return this.skateparks.findOne({
+      where: {},
+      relations: { images: true },
+      order: { createdAt: 'DESC', id: 'DESC' },
+    });
+  }
+
   async findOne(id: number): Promise<Skatepark> {
     const skatepark = await this.skateparks.findOne({
       where: { id },

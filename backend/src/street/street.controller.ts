@@ -36,6 +36,11 @@ export class StreetController {
     return this.streetService.findAllPaginated(page, limit);
   }
 
+  @Get('latest')
+  findLatest() {
+    return this.streetService.findLatest();
+  }
+
   @UseGuards(AuthGuard, RolesGuard)
   @AdminOnly()
   @Get('admin/all')
