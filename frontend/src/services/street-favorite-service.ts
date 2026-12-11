@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "../lib/api";
 import { handleError } from "../lib/handle-error";
@@ -17,10 +22,15 @@ const useRefreshFavorites = () => {
     ]);
 };
 
-export const useFetchUserFavorites = (params?: PaginationParams) =>
+export const useFetchUserFavorites = (
+  params?: PaginationParams,
+  enabled = true,
+) =>
   useQuery<FavoritesResponse>({
     queryKey: ["streetFavorites", params],
     queryFn: async () => (await api.get("/street-favorites", { params })).data,
+    enabled,
+    placeholderData: keepPreviousData,
   });
 
 export const useCreateFavorite = () => {
