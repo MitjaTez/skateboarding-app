@@ -201,9 +201,41 @@ export default function ProfilePage() {
               ))}
             </div>
 
-            <p className="flex h-48 items-center justify-center text-sm text-white/25">
-              Nothing here yet
-            </p>
+            {favTab === "skateparks" ? (
+              <>
+                <FavoritesGrid
+                  items={parkItems}
+                  isLoading={parkFavs.isLoading}
+                  isError={parkFavs.isError}
+                  hrefPrefix="/skateparks"
+                  emptyText="No favorite parks yet"
+                />
+                <div className="mt-4">
+                  <PaginationControls
+                    currentPage={parkPage}
+                    totalPages={parkTotalPages}
+                    onPageChange={setParkPage}
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <FavoritesGrid
+                  items={streetItems}
+                  isLoading={streetFavs.isLoading}
+                  isError={streetFavs.isError}
+                  hrefPrefix="/streetspots"
+                  emptyText="No favorite street spots yet"
+                />
+                <div className="mt-4">
+                  <PaginationControls
+                    currentPage={streetPage}
+                    totalPages={streetTotalPages}
+                    onPageChange={setStreetPage}
+                  />
+                </div>
+              </>
+            )}
           </>
         ) : (
           <p className="flex h-48 items-center justify-center text-sm text-white/25">
