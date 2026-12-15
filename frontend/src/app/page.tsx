@@ -5,6 +5,7 @@ import HeroSection from "../features/home/HeroSection";
 import NewsSection from "../features/home/NewsSection";
 import CommunityHighlights from "../features/home/CommunityHighlights";
 import IconicSkateparts from "../features/home/iconic-skateparts/IconicSkateparts";
+import LatestSpots from "../features/home/LatestSpots";
 
 const ROUTES: Record<string, string> = {
   skateparks: "/skateparks",

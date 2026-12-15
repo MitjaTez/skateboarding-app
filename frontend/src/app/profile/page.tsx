@@ -7,19 +7,38 @@ import { useAuthContext } from "../../context/auth-context";
 import EditProfile from "../../components/profile/EditProfile";
 import ConfirmModal from "../../components/profile/ConfirmModal";
 import LoginRequired from "@/src/components/auth/LoginRequired";
+import { motion } from "framer-motion";
+import Loader from "@/src/components/loader/Loader";
+import { useFetchSkateparkFavorites } from "@/src/services/skatepark-service";
+import { useFetchUserFavorites } from "@/src/services/street-favorite-service";
+import { FavoritesGrid, FavoriteItem } from "./favorites-grid/FavoriteGrid";
+import { PaginationControls } from "@/src/components/pagination/PaginationControlls";
 
 type MainTab = "favorites" | "videos";
 type FavTab = "skateparks" | "streetspots";
+
+const LIMIT = 6;
 
 export default function ProfilePage() {
   const { user, isLoading, deleteProfile } = useAuthContext();
   const [mainTab, setMainTab] = useState<MainTab>("favorites");
   const [favTab, setFavTab] = useState<FavTab>("streetspots");
+  const [parkPage, setParkPage] = useState(1);
+  const [streetPage, setStreetPage] = useState(1);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
+
+  const parkFavs = useFetchSkateparkFavorites(
+    { limit: LIMIT, offset: (parkPage - 1) * LIMIT },
+    mainTab === "favorites" && favTab === "skateparks",
+  );
+  const streetFavs = useFetchUserFavorites(
+    { limit: LIMIT, offset: (streetPage - 1) * LIMIT },
+    mainTab === "favorites" && favTab === "streetspots",
+  );
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -34,8 +53,29 @@ export default function ProfilePage() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  const parkItems: FavoriteItem[] = (parkFavs.data?.data ?? []).map((f) => ({
+    id: f.skatepark.id,
+    name: f.skatepark.name,
+    imageUrl: f.skatepark.images?.[0]?.url,
+  }));
+
+  const streetItems: FavoriteItem[] = (streetFavs.data?.data ?? []).map(
+    (f) => ({
+      id: f.streetSpot.id,
+      name: f.streetSpot.name,
+      imageUrl: f.streetSpot.images?.[0]?.url,
+    }),
+  );
+
+  const parkTotalPages = Math.ceil((parkFavs.data?.total ?? 0) / LIMIT);
+  const streetTotalPages = Math.ceil((streetFavs.data?.total ?? 0) / LIMIT);
+
   if (isLoading) {
-    return <p className="mt-24 text-center text-white/40">Loading...</p>;
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader size={50} />
+      </div>
+    );
   }
 
   if (!user) {
@@ -127,17 +167,17 @@ export default function ProfilePage() {
       </div>
 
       <div className="mt-6 flex w-full items-center gap-1 rounded-xl border border-white/10 bg-[#1a1a1a] p-1">
-        {(["favorites", "videos"] as MainTab[]).map((tab) => (
+        {(["favorites"] as MainTab[]).map((tab) => (
           <button
             key={tab}
             onClick={() => setMainTab(tab)}
-            className={`flex-1 cursor-pointer rounded-lg py-2 text-sm font-medium transition-all duration-200 ${
+            className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all duration-200 ${
               mainTab === tab
-                ? "bg-brand text-black"
+                ? "text-brand"
                 : "text-white/45 hover:text-white/70"
             }`}
           >
-            {tab === "favorites" ? "My Favorites" : "Videos"}
+            {tab === "favorites" ? "My Favorites" : ""}
           </button>
         ))}
       </div>

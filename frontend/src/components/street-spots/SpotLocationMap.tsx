@@ -1,3 +1,5 @@
+import Button from "../buttons/Button";
+
 interface SpotLocationMapProps {
   latitude: number;
   longitude: number;
@@ -29,14 +31,18 @@ export default function SpotLocationMap({
         loading="lazy"
         className="h-72 w-full rounded-xl border-0"
       />
-      <a
-        href={googleLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-fit text-sm text-[#e8ff47] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8ff47]/60"
-      >
-        Open in Google Maps
-      </a>
+      <div className="w-full flex justify-center">
+        <Button variant="darkAccent">
+          <a
+            href={googleLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-fit text-sm text-[#e8ff47] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8ff47]/60"
+          >
+            Open in Google Maps
+          </a>
+        </Button>
+      </div>
     </div>
   );
 }

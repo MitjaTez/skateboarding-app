@@ -54,6 +54,14 @@ export class StreetService {
     };
   }
 
+  findLatest() {
+    return this.streets.findOne({
+      where: { status: StreetStatus.APPROVED },
+      relations: { images: true },
+      order: { createdAt: 'DESC', id: 'DESC' },
+    });
+  }
+
   async findOne(id: number) {
     const spot = await this.baseQuery()
       .where('street.id = :id AND street.status = :status', {
