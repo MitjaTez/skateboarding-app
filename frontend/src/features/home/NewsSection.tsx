@@ -8,7 +8,7 @@ import ArticleCard from "@/src/components/cards/ArticleCard";
 import { useFetchArticles } from "@/src/services/article-service";
 import Button from "@/src/components/buttons/Button";
 
-const LATEST_COUNT = 3;
+const LATEST_COUNT = 6;
 
 function Section({ children }: { children: React.ReactNode }) {
   return (
@@ -21,7 +21,7 @@ function Section({ children }: { children: React.ReactNode }) {
     >
       <Text
         name="D/44 Regular"
-        mobile="M/33"
+        mobile="M/24"
         color="text-main-title-color"
         className="block text-center md:text-start"
       >

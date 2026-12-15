@@ -6,6 +6,7 @@ import { Settings } from "lucide-react";
 import { useAuthContext } from "../../context/auth-context";
 import EditProfile from "../../components/profile/EditProfile";
 import ConfirmModal from "../../components/profile/ConfirmModal";
+import LoginRequired from "@/src/components/auth/LoginRequired";
 import { motion } from "framer-motion";
 import Loader from "@/src/components/loader/Loader";
 import { useFetchSkateparkFavorites } from "@/src/services/skatepark-service";
@@ -79,58 +80,10 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-4 py-16">
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/20 blur-[100px]" />
-        <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{
-            type: "spring",
-            stiffness: 100,
-            damping: 14,
-            mass: 0.8,
-          }}
-          className="relative w-full max-w-md rounded-3xl border border-white/10 bg-[#1a1a1a]/80 p-8 text-center shadow-2xl backdrop-blur-md sm:p-10"
-        >
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-brand/30 bg-brand/10">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-8 w-8 text-brand"
-            >
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
-          </div>
-
-          <h2 className="mb-2 text-2xl font-bold text-white sm:text-3xl">
-            Your profile awaits
-          </h2>
-          <p className="mb-8 text-sm text-white/60 sm:text-base">
-            Log in to see your spots, your favorites and your activity.
-          </p>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link
-              href="/login"
-              className="rounded-xl bg-brand px-6 py-3 font-semibold text-black transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-brand/30"
-            >
-              Go to login
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 font-semibold text-white/80 transition-all duration-300 hover:border-white/30 hover:bg-white/10 hover:text-white"
-            >
-              Create account
-            </Link>
-          </div>
-        </motion.div>
-      </div>
+      <LoginRequired
+        title="Sign in to see your profile"
+        redirectTo="/profile"
+      />
     );
   }
 
@@ -193,7 +146,6 @@ export default function ProfilePage() {
         {user.username}
       </h1>
 
-      {/* Stats */}
       <div className="mt-4 flex gap-6 text-center">
         {[
           { label: "Age", value: user.age },
@@ -249,41 +201,9 @@ export default function ProfilePage() {
               ))}
             </div>
 
-            {favTab === "skateparks" ? (
-              <>
-                <FavoritesGrid
-                  items={parkItems}
-                  isLoading={parkFavs.isLoading}
-                  isError={parkFavs.isError}
-                  hrefPrefix="/skateparks"
-                  emptyText="No favorite parks yet"
-                />
-                <div className="mt-4">
-                  <PaginationControls
-                    currentPage={parkPage}
-                    totalPages={parkTotalPages}
-                    onPageChange={setParkPage}
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                <FavoritesGrid
-                  items={streetItems}
-                  isLoading={streetFavs.isLoading}
-                  isError={streetFavs.isError}
-                  hrefPrefix="/streetspots"
-                  emptyText="No favorite street spots yet"
-                />
-                <div className="mt-4">
-                  <PaginationControls
-                    currentPage={streetPage}
-                    totalPages={streetTotalPages}
-                    onPageChange={setStreetPage}
-                  />
-                </div>
-              </>
-            )}
+            <p className="flex h-48 items-center justify-center text-sm text-white/25">
+              Nothing here yet
+            </p>
           </>
         ) : (
           <p className="flex h-48 items-center justify-center text-sm text-white/25">
