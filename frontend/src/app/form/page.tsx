@@ -17,6 +17,7 @@ import {
   spotTypeOptions,
   surfaceOptions,
 } from "../../lib/street-options";
+import LoginRequired from "@/src/components/auth/LoginRequired";
 
 const StreetMap = dynamic(
   () => import("../../../src/components/street-spots/StreetMap"),
@@ -117,7 +118,6 @@ export default function StreetSpotFormPage() {
     formState: { errors },
   } = useForm<FormFields>({ resolver: zodResolver(validator) });
 
-  // Preview URLs created once per file list, and freed when it changes
   const previews = useMemo(
     () => files.map((file) => URL.createObjectURL(file)),
     [files],
@@ -159,15 +159,11 @@ export default function StreetSpotFormPage() {
 
   if (!user) {
     return (
-      <div className="mt-24 text-center">
-        <p className="mb-4 text-white/60">Please log in to submit a spot</p>
-        <Link
-          href="/login"
-          className="rounded-xl bg-brand px-4 py-2 font-semibold text-black"
-        >
-          Go to login
-        </Link>
-      </div>
+      <LoginRequired
+        title="Sign in to submit a spot"
+        description="You need an account to share spots with the community."
+        redirectTo="/form"
+      />
     );
   }
 
@@ -373,7 +369,6 @@ export default function StreetSpotFormPage() {
                       >
                         ×
                       </button>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={url}
                         alt={`preview ${index + 1}`}

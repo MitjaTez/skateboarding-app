@@ -6,6 +6,7 @@ import { Settings } from "lucide-react";
 import { useAuthContext } from "../../context/auth-context";
 import EditProfile from "../../components/profile/EditProfile";
 import ConfirmModal from "../../components/profile/ConfirmModal";
+import LoginRequired from "@/src/components/auth/LoginRequired";
 
 type MainTab = "favorites" | "videos";
 type FavTab = "skateparks" | "streetspots";
@@ -39,15 +40,10 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="mt-24 text-center">
-        <p className="mb-4 text-white/60">Please log in to see your profile</p>
-        <Link
-          href="/login"
-          className="rounded-xl bg-brand px-4 py-2 font-semibold text-black"
-        >
-          Go to login
-        </Link>
-      </div>
+      <LoginRequired
+        title="Sign in to see your profile"
+        redirectTo="/profile"
+      />
     );
   }
 
@@ -58,10 +54,8 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto mt-16 flex w-full max-w-xl flex-col items-center px-4 pb-16">
-      {/* Avatar + settings */}
       <div className="relative flex w-full justify-center">
         <div className="relative">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={avatar}
             alt={user.username}
@@ -112,7 +106,6 @@ export default function ProfilePage() {
         {user.username}
       </h1>
 
-      {/* Stats */}
       <div className="mt-4 flex gap-6 text-center">
         {[
           { label: "Age", value: user.age },
@@ -133,7 +126,6 @@ export default function ProfilePage() {
         ))}
       </div>
 
-      {/* Main tabs */}
       <div className="mt-6 flex w-full items-center gap-1 rounded-xl border border-white/10 bg-[#1a1a1a] p-1">
         {(["favorites", "videos"] as MainTab[]).map((tab) => (
           <button
@@ -150,7 +142,6 @@ export default function ProfilePage() {
         ))}
       </div>
 
-      {/* Content panel */}
       <div className="mt-3 w-full rounded-2xl border border-white/10 bg-[#1a1a1a] p-4">
         {mainTab === "favorites" ? (
           <>
@@ -170,7 +161,6 @@ export default function ProfilePage() {
               ))}
             </div>
 
-            {/* TODO: render the favorites grid once the favorites endpoints are wired */}
             <p className="flex h-48 items-center justify-center text-sm text-white/25">
               Nothing here yet
             </p>
