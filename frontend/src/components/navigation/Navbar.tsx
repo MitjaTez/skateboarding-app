@@ -6,16 +6,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { UserIcon } from "lucide-react";
 import { useAuthContext } from "@/src/context/auth-context";
-
-// No notification module yet, placeholder
-const UNREAD_COUNT = 0;
+import {
+  NotificationDropdown,
+  NotificationLink,
+} from "../../app/notifications/NotificationsDropdown";
 
 const DESKTOP_LINKS = [
   { href: "/skateparks", label: "Skate Parks" },
   { href: "/streetspots", label: "Street Spots" },
   { href: "/skateshops", label: "Shops" },
   { href: "/news", label: "News" },
-  { href: "/form", label: "Submit a spot" },
+  { href: "/form", label: "Submit" },
 ];
 
 const ADMIN_DESKTOP_LINK = { href: "/admin-panel", label: "Admin" };
@@ -26,9 +27,8 @@ const MOBILE_LINKS = [
   { href: "/streetspots", label: "STREET SPOTS" },
   { href: "/skateshops", label: "SKATE SHOPS" },
   { href: "/news", label: "NEWS" },
-  { href: "/form", label: "SUBMIT A SPOT" },
+  { href: "/form", label: "SUBMIT" },
   { href: "/profile", label: "PROFILE" },
-  { href: "/notifications", label: "NOTIFICATIONS" },
 ];
 
 const ADMIN_MOBILE_LINK = { href: "/admin-panel", label: "ADMIN PANEL" };
@@ -44,7 +44,6 @@ export default function Navbar() {
 
   const isAdmin = user?.role === "ADMIN";
   const isHomePage = pathname === "/";
-  const unreadCount = UNREAD_COUNT;
 
   const desktopLinks = isAdmin
     ? [...DESKTOP_LINKS, ADMIN_DESKTOP_LINK]
@@ -104,23 +103,27 @@ export default function Navbar() {
         />
       </Link>
 
-      <button
-        onClick={() => setMobileMenu((prev) => !prev)}
-        className="relative flex h-8 w-8 cursor-pointer flex-col items-center justify-center lg:hidden"
-        aria-label="Toggle menu"
-        aria-expanded={mobileMenu}
-      >
-        <span
-          className={`absolute left-0 h-0.5 w-6 rounded-sm bg-white transition-all duration-300 ease-in-out ${
-            mobileMenu ? "top-3 rotate-45" : "top-2"
-          }`}
-        />
-        <span
-          className={`absolute left-0 h-0.5 w-6 rounded-sm bg-white transition-all duration-300 ease-in-out ${
-            mobileMenu ? "top-3 -rotate-45" : "top-6"
-          }`}
-        />
-      </button>
+      <div className="flex items-center gap-4 lg:hidden">
+        {user && <NotificationLink />}
+
+        <button
+          onClick={() => setMobileMenu((prev) => !prev)}
+          className="relative flex h-8 w-8 cursor-pointer flex-col items-center justify-center"
+          aria-label="Toggle menu"
+          aria-expanded={mobileMenu}
+        >
+          <span
+            className={`absolute left-0 h-0.5 w-6 rounded-sm bg-white transition-all duration-300 ease-in-out ${
+              mobileMenu ? "top-3 rotate-45" : "top-2"
+            }`}
+          />
+          <span
+            className={`absolute left-0 h-0.5 w-6 rounded-sm bg-white transition-all duration-300 ease-in-out ${
+              mobileMenu ? "top-3 -rotate-45" : "top-6"
+            }`}
+          />
+        </button>
+      </div>
 
       <ul className="hidden items-center gap-5 lg:flex">
         {desktopLinks.map(({ href, label }) => (
@@ -134,20 +137,21 @@ export default function Navbar() {
           </li>
         ))}
 
+        {user && (
+          <li className="list-none">
+            <NotificationDropdown />
+          </li>
+        )}
+
         <li ref={accountRef} className="relative list-none">
           <button
             onClick={() => setAccountOpen((prev) => !prev)}
-            className="link-corner-border relative cursor-pointer p-1"
+            className="link-corner-border cursor-pointer p-1"
             aria-haspopup="menu"
             aria-expanded={accountOpen}
             aria-label="Account menu"
           >
             <UserIcon className="text-main-title-color" />
-            {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-black">
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </span>
-            )}
           </button>
 
           {accountOpen && (
@@ -162,14 +166,6 @@ export default function Navbar() {
 
               <Link href="/profile" className={menuItem}>
                 Profile
-              </Link>
-              <Link href="/notifications" className={`${menuItem} flex`}>
-                Notifications
-                {unreadCount > 0 && (
-                  <span className="px-1 text-[14px] text-brand">
-                    ({unreadCount})
-                  </span>
-                )}
               </Link>
 
               {isAdmin && (

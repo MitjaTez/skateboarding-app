@@ -18,6 +18,7 @@ import { EventsModule } from './events/events.module.js';
 import { ArticleModule } from './article/article.module.js';
 import { SkateparksModule } from './skateparks/skateparks.module.js';
 import { SkateparkFavoritesModule } from './skatepark-favorites/skatepark-favorites.module.js';
+import { NotificationModule } from './notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { SkateparkFavoritesModule } from './skatepark-favorites/skatepark-favori
     ArticleModule,
     SkateparksModule,
     SkateparkFavoritesModule,
+    NotificationModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
