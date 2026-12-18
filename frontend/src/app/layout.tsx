@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "../providers/Providers";
 import Navbar from "../components/navigation/Navbar";
 import { cn } from "@/lib/utils";
+import Footer from "../components/footer/Footer";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -45,6 +46,7 @@ export default function RootLayout({
       <body>
         <Providers>
           <Navbar /> {children}
+          <Footer />
         </Providers>
       </body>
     </html>
