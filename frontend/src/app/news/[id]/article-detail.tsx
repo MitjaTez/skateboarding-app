@@ -1,21 +1,19 @@
 "use client";
 
+import DOMPurify from "isomorphic-dompurify";
 import { BackButton } from "@/src/components/buttons/BackButton";
 import GoTopButton from "@/src/components/buttons/GoTopButton";
 import ArticleCard from "@/src/components/cards/ArticleCard";
 import Loader from "@/src/components/loader/Loader";
 import Text from "@/src/components/text/Text";
-
 import {
   useFetchArticle,
   useFetchArticles,
 } from "@/src/services/article-service";
 
 export default function ArticleDetail({ id }: { id: number }) {
-  const articleId = id;
-
-  const { data: article, isLoading } = useFetchArticle(articleId);
-  const { data: articles } = useFetchArticles();
+  const { data: article, isLoading } = useFetchArticle(id);
+  const { data: latest } = useFetchArticles(1, 4);
 
   if (isLoading) {
     return (
@@ -34,6 +32,10 @@ export default function ArticleDetail({ id }: { id: number }) {
       </div>
     );
   }
+
+  const related = (latest?.data ?? [])
+    .filter((a) => a.id !== article.id)
+    .slice(0, 3);
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-[#0f0f0f]">
@@ -60,27 +62,67 @@ export default function ArticleDetail({ id }: { id: number }) {
           )}
 
           <div className="p-5 md:p-8">
-            {/* title, date row and description stay exactly the same */}
+            <Text
+              name="D/48 Semibold"
+              mobile="M/26 Medium"
+              color="text-main-title-color"
+              className="mb-4"
+            >
+              {article.title}
+            </Text>
+
+            <div className="mb-8 flex items-center gap-3 border-b border-white/8 pb-6">
+              <div className="flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3 py-1">
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-brand">
+                  SkateSloTeam
+                </span>
+              </div>
+              <span className="text-white/20">•</span>
+              <Text name="D/14 Regular" color="text-secondary-title-color">
+                {article.createdAt
+                  ? new Date(article.createdAt).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })
+                  : "Unknown"}
+              </Text>
+            </div>
+
+            <div
+              className="text-main-title-color"
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(article.description || ""),
+              }}
+            />
           </div>
         </article>
 
-        {articles && articles.length > 1 && (
-          <div className="mt-12 border-t border-white/8 pt-10">
-            {/* header unchanged */}
+        {related.length > 0 && (
+          <div className="mt-12 pt-10">
+            <div className="mb-6 flex items-center gap-4">
+              <div className="h-px flex-1 bg-white/8" />
+              <Text
+                name="D/32 Regular"
+                mobile="M/24"
+                color="text-secondary-title-color"
+              >
+                Latest Posts
+              </Text>
+
+              <div className="h-px flex-1 bg-white/8" />
+            </div>
 
             <div className="flex flex-col gap-3 md:gap-4">
-              {articles
-                .filter((a) => a.id !== article.id)
-                .slice(0, 3)
-                .map((related) => (
-                  <ArticleCard
-                    key={related.id}
-                    id={related.id}
-                    title={related.title}
-                    description={related.description}
-                    url={related.image ?? undefined}
-                  />
-                ))}
+              {related.map((item) => (
+                <ArticleCard
+                  key={item.id}
+                  id={item.id}
+                  title={item.title}
+                  description={item.description}
+                  url={item.image ?? undefined}
+                />
+              ))}
             </div>
           </div>
         )}

@@ -21,15 +21,9 @@ export default function ArticleCard({
           <div>
             <Text
               name="D/24 Medium"
+              mobile="M/16 Medium"
               color="text-main-title-color"
-              className="hidden line-clamp-2 transition-colors group-hover:text-accent md:block"
-            >
-              {title}
-            </Text>
-            <Text
-              name="D/16 Medium"
-              color="text-main-title-color"
-              className="block line-clamp-2 transition-colors group-hover:text-accent md:hidden"
+              className="line-clamp-2 transition-colors group-hover:text-accent"
             >
               {title}
             </Text>

@@ -18,8 +18,22 @@ export class ArticleService {
     private readonly uploadService: UploadService,
   ) {}
 
-  findAll(): Promise<Article[]> {
-    return this.articleRepository.find({ order: { createdAt: 'DESC' } });
+  async findAll(page = 1, limit = 10) {
+    const safeLimit = Math.min(Math.max(limit, 1), 50);
+    const safePage = Math.max(page, 1);
+
+    const [data, total] = await this.articleRepository.findAndCount({
+      order: { createdAt: 'DESC', id: 'DESC' },
+      skip: (safePage - 1) * safeLimit,
+      take: safeLimit,
+    });
+
+    return {
+      data,
+      total,
+      page: safePage,
+      totalPages: Math.ceil(total / safeLimit),
+    };
   }
 
   async findOne(id: number): Promise<Article> {
