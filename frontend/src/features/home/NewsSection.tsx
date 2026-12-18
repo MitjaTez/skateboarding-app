@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import Text from "../../components/text/Text";
+import Text from "@/src/components/text/Text";
 import Loader from "@/src/components/loader/Loader";
 import ArticleCard from "@/src/components/cards/ArticleCard";
 import { useFetchArticles } from "@/src/services/article-service";
@@ -67,7 +67,8 @@ function SkeletonList({ message }: { message: string }) {
 }
 
 export default function NewsSection() {
-  const { data: articles, isLoading, isError } = useFetchArticles();
+  const { data, isLoading, isError } = useFetchArticles(1, LATEST_COUNT);
+  const articles = data?.data ?? [];
 
   if (isLoading) {
     return (
@@ -77,7 +78,7 @@ export default function NewsSection() {
     );
   }
 
-  if (isError || !articles || articles.length === 0) {
+  if (isError || articles.length === 0) {
     return (
       <Section>
         <SkeletonList
@@ -89,12 +90,10 @@ export default function NewsSection() {
     );
   }
 
-  const latest = articles.slice(0, LATEST_COUNT);
-
   return (
     <Section>
       <div className="flex w-full flex-col gap-3 pt-4 md:gap-4">
-        {latest.map((article) => (
+        {articles.map((article) => (
           <ArticleCard
             key={article.id}
             id={article.id}
@@ -105,15 +104,14 @@ export default function NewsSection() {
         ))}
       </div>
 
-      <div className="w-full mt-4 flex justify-center items-center">
+      <div className="mt-4 flex w-full items-center justify-center">
         <Button variant="darkAccent">
-          {" "}
           <Link href="/news">
             <Text name="D/20 Medium" mobile="M/16 Medium" color="text-white">
               View all news →
-            </Text>{" "}
+            </Text>
           </Link>
-        </Button>{" "}
+        </Button>
       </div>
     </Section>
   );

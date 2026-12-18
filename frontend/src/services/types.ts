@@ -170,3 +170,10 @@ export interface UpdateArticleVariables {
   description?: string;
   image?: File;
 }
+
+export interface PaginatedArticles {
+  data: ArticleItem[];
+  total: number;
+  page: number;
+  totalPages: number;
+}

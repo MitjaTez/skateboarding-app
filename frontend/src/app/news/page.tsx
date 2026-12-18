@@ -1,14 +1,37 @@
 "use client";
 
-import Navbar from "@/src/components/navigation/Navbar";
+import { useEffect, useRef } from "react";
 import Loader from "@/src/components/loader/Loader";
 import GoTopButton from "@/src/components/buttons/GoTopButton";
-import { useFetchArticles } from "@/src/services/article-service";
+import { useInfiniteArticles } from "@/src/services/article-service";
 import Text from "@/src/components/text/Text";
 import ArticleCard from "@/src/components/cards/ArticleCard";
 
 export default function NewsPage() {
-  const { data: articles, isLoading, isError } = useFetchArticles();
+  const {
+    data,
+    isLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useInfiniteArticles();
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = bottomRef.current;
+    if (!el || !hasNextPage || isFetchingNextPage || isFetchNextPageError)
+      return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) fetchNextPage();
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   if (isLoading) {
     return (
@@ -18,7 +41,7 @@ export default function NewsPage() {
     );
   }
 
-  if (isError || !articles) {
+  if (!data) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-main-background">
         <Text name="D/32 Regular" color="text-main-title-color">
@@ -28,68 +51,52 @@ export default function NewsPage() {
     );
   }
 
-  const countLabel = `( ${articles.length} ${
-    articles.length === 1 ? "article" : "articles"
-  } found )`;
+  const articles = data.pages.flatMap((p) => p.data);
+  const total = data.pages[0].total;
 
   return (
     <div className="flex min-h-screen flex-col">
       <GoTopButton />
       <main className="flex w-full flex-grow flex-col items-center bg-main-background px-3 pb-10 pt-20 md:px-4 lg:pb-20">
-        <div className="mb-4 flex w-full max-w-[1300px] items-center justify-center px-2 md:mb-6">
-          <div className="flex w-full flex-col items-center justify-center gap-1 md:gap-3">
-            <Text
-              name="D/57 Semibold"
-              color="text-main-title-color"
-              className="hidden md:block"
-            >
-              News
-            </Text>
-            <Text
-              name="D/32 Regular"
-              color="text-main-title-color"
-              className="block md:hidden"
-            >
-              News
-            </Text>
-            <Text
-              name="D/18 Regular"
-              color="text-secondary-title-color"
-              className="hidden md:block"
-            >
-              {countLabel}
-            </Text>
-            <Text
-              name="D/16 Regular"
-              color="text-secondary-title-color"
-              className="block md:hidden"
-            >
-              {countLabel}
-            </Text>
-          </div>
+        <div className="mb-6 flex flex-col items-center gap-2">
+          <Text
+            name="D/57 Semibold"
+            mobile="M/33"
+            color="text-main-title-color"
+          >
+            News
+          </Text>
+          <Text
+            name="D/18 Regular"
+            mobile="M/16 Medium"
+            color="text-secondary-title-color"
+          >
+            {`( ${total} ${total === 1 ? "article" : "articles"} found )`}
+          </Text>
         </div>
 
-        {articles.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-16 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10 text-2xl">
-              📰
-            </div>
-            <Text name="D/18 Regular" color="text-secondary-title-color">
-              No articles yet
-            </Text>
-          </div>
-        ) : (
-          <div className="flex w-full max-w-[1200px] flex-col gap-3 md:gap-4">
-            {articles.map((article) => (
-              <ArticleCard
-                key={article.id}
-                id={article.id}
-                title={article.title}
-                description={article.description}
-                url={article.image ?? undefined}
-              />
-            ))}
-          </div>
+        <div className="flex w-full max-w-[1200px] flex-col gap-3 md:gap-4">
+          {articles.map((article) => (
+            <ArticleCard
+              key={article.id}
+              id={article.id}
+              title={article.title}
+              description={article.description}
+              url={article.image ?? undefined}
+            />
+          ))}
+        </div>
+
+        <div ref={bottomRef} className="h-1 w-full" />
+        {isFetchingNextPage && <Loader size={40} />}
+        {isFetchNextPageError && (
+          <button
+            type="button"
+            onClick={() => fetchNextPage()}
+            className="text-brand"
+          >
+            Couldn&apos;t load more. Retry
+          </button>
         )}
       </main>
     </div>

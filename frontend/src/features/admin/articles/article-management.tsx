@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import Dropzone from "react-dropzone";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +12,7 @@ import {
   useEditArticle,
   useFetchArticles,
 } from "@/src/services/article-service";
+import type { ArticleItem } from "@/src/services/types";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -28,6 +28,8 @@ const EMPTY: FormFields = { title: "", description: "" };
 const fieldLabel = "mb-1 block text-sm text-secondary-title-color";
 const inputCls =
   "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-main-title-color placeholder:text-white/20 focus:border-brand/40 focus:outline-none transition-colors";
+const pageButtonCls =
+  "cursor-pointer rounded-lg border border-white/10 px-3 py-1 disabled:cursor-default disabled:opacity-40";
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -55,7 +57,7 @@ function Thumb({
   onRemove?: () => void;
 }) {
   return (
-    <div className="relative h-24 w-24 overflow-hidden rounded-xl border border-white/10">
+    <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-white/10">
       {onRemove && (
         <button
           type="button"
@@ -72,17 +74,22 @@ function Thumb({
 }
 
 export default function ArticleManagement() {
+  const [page, setPage] = useState(1);
+  const [editingArticle, setEditingArticle] = useState<ArticleItem | null>(
+    null,
+  );
+  const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+
   const { mutate: createArticle, isPending: isCreating } = useCreateArticle();
   const { mutate: editArticle, isPending: isEditing } = useEditArticle();
   const { mutate: deleteArticle, isPending: isDeleting } = useDeleteArticle();
-  const { data: articles, isLoading, isError } = useFetchArticles();
+  const { data, isLoading, isError } = useFetchArticles(page);
 
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [confirmingId, setConfirmingId] = useState<number | null>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const articles = data?.data ?? [];
+  const totalPages = data?.totalPages ?? 1;
   const isSaving = isCreating || isEditing;
-
-  const editingArticle = articles?.find((a) => a.id === editingId) ?? null;
+  const editingId = editingArticle?.id ?? null;
   const currentImage = editingArticle?.image ?? null;
 
   const {
@@ -99,6 +106,7 @@ export default function ArticleManagement() {
     () => (file ? URL.createObjectURL(file) : null),
     [file],
   );
+
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -106,17 +114,22 @@ export default function ArticleManagement() {
     [preview],
   );
 
+  // Go back a page if deleting emptied the current one
+  useEffect(() => {
+    if (data && page > 1 && data.data.length === 0) setPage(page - 1);
+  }, [data, page]);
+
   const cancelEdit = () => {
-    setEditingId(null);
+    setEditingArticle(null);
     setFile(null);
     reset(EMPTY);
   };
 
-  const handleEdit = (id: number, title: string, description: string) => {
+  const handleEdit = (article: ArticleItem) => {
     setConfirmingId(null);
-    setEditingId(id);
+    setEditingArticle(article);
     setFile(null);
-    reset({ title, description });
+    reset({ title: article.title, description: article.description });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -129,20 +142,22 @@ export default function ArticleManagement() {
     });
   };
 
-  const onSubmit: SubmitHandler<FormFields> = (data) => {
+  const onSubmit: SubmitHandler<FormFields> = (values) => {
     const image = file ?? undefined;
+
     if (editingArticle) {
       editArticle(
-        { id: editingArticle.id, ...data, image },
+        { id: editingArticle.id, ...values, image },
         { onSuccess: cancelEdit },
       );
     } else {
       createArticle(
-        { ...data, image },
+        { ...values, image },
         {
           onSuccess: () => {
             reset(EMPTY);
             setFile(null);
+            setPage(1); // the new article is on the first page
           },
         },
       );
@@ -286,41 +301,97 @@ export default function ArticleManagement() {
           </div>
         </form>
 
+        {/* List */}
         <div className="rounded-2xl border border-white/10 bg-[#1a1a1a] p-5 md:p-8 lg:col-span-3">
-          {articles && articles.length > 0 && (
-            <ul className="flex flex-col gap-3">
-              {articles.map((article) => {
-                const isBeingEdited = editingId === article.id;
+          {isLoading && (
+            <p className="text-secondary-title-color">Loading...</p>
+          )}
+          {isError && (
+            <p className="text-red-400">Couldn&apos;t load articles.</p>
+          )}
+          {data && articles.length === 0 && (
+            <p className="text-secondary-title-color">No articles yet</p>
+          )}
 
-                return (
-                  <li
-                    key={article.id}
-                    className={`flex items-start gap-4 rounded-xl border p-4 transition-all ${
-                      isBeingEdited
-                        ? "border-brand/40 bg-brand/5"
-                        : "border-white/10 bg-white/5 hover:border-white/20"
-                    }`}
-                  >
-                    {/* cover block unchanged */}
+          <ul className="flex flex-col gap-3">
+            {articles.map((article) => (
+              <li
+                key={article.id}
+                className={`flex items-start gap-4 rounded-xl border p-4 transition-all ${
+                  editingId === article.id
+                    ? "border-brand/40 bg-brand/5"
+                    : "border-white/10 bg-white/5 hover:border-white/20"
+                }`}
+              >
+                {article.image && (
+                  <Thumb src={article.image} alt={article.title} />
+                )}
 
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-semibold text-main-title-color">
-                        {article.title}
-                      </h3>
-                      <p className="text-xs text-white/30">
-                        {new Date(article.createdAt).toLocaleDateString(
-                          "en-US",
-                          { year: "numeric", month: "short", day: "numeric" },
-                        )}
-                      </p>
-                      <p className="mt-1 line-clamp-2 text-sm text-secondary-title-color">
-                        {article.description}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate font-semibold text-main-title-color">
+                    {article.title}
+                  </h3>
+                  <p className="text-xs text-white/30">
+                    {new Date(article.createdAt).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-sm text-secondary-title-color">
+                    {article.description}
+                  </p>
+
+                  <div className="mt-2 flex gap-4 text-sm">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(article)}
+                      className="cursor-pointer text-brand"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isDeleting}
+                      onClick={() =>
+                        confirmingId === article.id
+                          ? handleDelete(article.id)
+                          : setConfirmingId(article.id)
+                      }
+                      className="cursor-pointer text-red-400 disabled:opacity-40"
+                    >
+                      {confirmingId === article.id
+                        ? "Confirm delete"
+                        : "Delete"}
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {totalPages > 1 && (
+            <div className="mt-6 flex items-center justify-center gap-4 text-sm text-secondary-title-color">
+              <button
+                type="button"
+                disabled={page === 1}
+                onClick={() => setPage(page - 1)}
+                className={pageButtonCls}
+              >
+                Previous
+              </button>
+              <span>
+                {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage(page + 1)}
+                className={pageButtonCls}
+              >
+                Next
+              </button>
+            </div>
           )}
         </div>
       </div>
